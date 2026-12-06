@@ -1,8 +1,8 @@
 #!/bin/sh
 set -eu
 
-package='tui-firewall-zh-preview_1.2.0+zhpreview5_amd64.deb'
-sha256='feb9eb1aa1f9fe1cfb56d804499ffbca42f8dbd5b3db2e30a1ea7899eede7864'
+package='tui-firewall-zh-preview_1.2.0+zhpreview6_amd64.deb'
+sha256='77c7e9c75aba767581c4c556d653054007955ae863a4f1393d44693a07a81b8a'
 base='https://raw.githubusercontent.com/avsba001/tui-firewall/chatbox/zh-cn-preview/packages'
 
 die() { printf '%s\n' "$*" >&2; exit 1; }

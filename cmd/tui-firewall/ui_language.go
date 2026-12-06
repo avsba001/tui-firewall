@@ -50,6 +50,9 @@ func (f ruleForm) localized(l uiLanguage) ruleForm {
 }
 
 var simplifiedChinese = map[string]string{
+	"this backend has no default policies":              "当前视图没有可修改的默认策略。",
+	"this backend does not expose logging levels":       "当前后端不提供可调整的日志等级。",
+	"this backend has no actions beyond the keys above": "当前后端没有其他操作，请使用上方快捷键。",
 	nftLiveLogOnly: "实时防火墙日志仅支持 nftables，显示由 log 规则写入的内核日志。",
 	"Matches any column. Empty clears the filter.": "匹配任意列，留空可清除筛选。",
 	"Apply the staged batch":                       "应用暂存的更改",
