@@ -35,9 +35,9 @@ func (a *app) View() string {
 	case modePicker:
 		return a.picker.View(a.theme, a.width, a.height)
 	case modeForm:
-		return a.form.view(a.theme, a.width, a.height)
+		return a.form.localized(a.lang).view(a.theme, a.width, a.height)
 	case modeHelp:
-		return placeCenter(ui.HelpScreen(a.theme, "tui-firewall — keys", helpKeys(), a.width),
+		return placeCenter(ui.HelpScreen(a.theme, a.lang.text("tui-firewall — keys"), a.lang.hints(helpKeys()), a.width),
 			a.width, a.height)
 	case modeLog:
 		return a.logView()
@@ -57,12 +57,12 @@ func (a *app) tableView() string {
 	var body string
 	switch {
 	case a.loading && len(a.visible) == 0:
-		body = ui.EmptyState(a.theme, "reading the firewall…", a.width, a.tableHeight()+1)
+		body = ui.EmptyState(a.theme, a.lang.text("reading the firewall…"), a.width, a.tableHeight()+1)
 	case len(a.visible) == 0 && a.filter != "":
 		body = ui.EmptyState(a.theme, "no rule matches "+strconv.Quote(a.filter),
 			a.width, a.tableHeight()+1)
 	case len(a.visible) == 0 && a.loadFailed:
-		body = ui.EmptyState(a.theme, "could not read the firewall — see the message below",
+		body = ui.EmptyState(a.theme, a.lang.text("could not read the firewall — see the message below"),
 			a.width, a.tableHeight()+1)
 	case len(a.visible) == 0:
 		body = ui.EmptyState(a.theme, a.emptyMessage(), a.width, a.tableHeight()+1)
@@ -70,7 +70,7 @@ func (a *app) tableView() string {
 		body = a.groupTable()
 	}
 
-	help := ui.HelpBar(a.theme, a.shortHelpKeys(), a.width)
+	help := ui.HelpBar(a.theme, a.lang.hints(a.shortHelpKeys()), a.width)
 	// A backend-supplied warning — firewalld's panic mode — outranks whatever
 	// the last action had to say: it describes the machine, not the action.
 	kind, message := a.statusKind, a.status
@@ -89,11 +89,11 @@ func (a *app) tableView() string {
 func (a *app) emptyMessage() string {
 	switch a.currentView() {
 	case firewall.ViewNAT:
-		return "nothing is translated here — press x for masquerading and port forwards"
+		return a.lang.text("nothing is translated here — press x for masquerading and port forwards")
 	case firewall.ViewAliases:
-		return "no aliases yet — press x to create one"
+		return a.lang.text("no aliases yet — press x to create one")
 	default:
-		return "no rules yet — press a to add one"
+		return a.lang.text("no rules yet — press a to add one")
 	}
 }
 
@@ -110,7 +110,7 @@ func (a *app) headerView() string {
 		enabled = "disabled, rules apply once enabled"
 	}
 
-	facts := []ui.Fact{{Label: "status", Value: enabled, Style: &style}}
+	facts := []ui.Fact{{Label: a.lang.text("status"), Value: a.lang.text(enabled), Style: &style}}
 	if group, ok := a.model.Group(a.group); ok {
 		facts = append(facts, policyFacts(group)...)
 	}
@@ -122,7 +122,7 @@ func (a *app) headerView() string {
 		if logging == "" {
 			logging = "unknown"
 		}
-		facts = append(facts, ui.Fact{Label: a.loggingFactLabel(), Value: logging})
+		facts = append(facts, ui.Fact{Label: a.lang.text(a.loggingFactLabel()), Value: logging})
 	}
 	// The backend version, when it was probed: quiet on a tested version,
 	// coloured on one nobody has run against.
@@ -174,14 +174,14 @@ func (a *app) stagingFact() (ui.Fact, bool) {
 	switch {
 	case a.awaitingKeep:
 		style := a.theme.Warn
-		return ui.Fact{Label: "staging", Value: "awaiting keep (k)", Style: &style}, true
+		return ui.Fact{Label: a.lang.text("staging"), Value: a.lang.text("awaiting keep (k)"), Style: &style}, true
 	case a.stagingOn:
 		style := a.theme.Warn
-		return ui.Fact{Label: "staging",
-			Value: fmt.Sprintf("on, %d pending", a.staging.Len()), Style: &style}, true
+		return ui.Fact{Label: a.lang.text("staging"),
+			Value: fmt.Sprintf(a.lang.text("on, %d pending"), a.staging.Len()), Style: &style}, true
 	case a.staging.Len() > 0:
-		return ui.Fact{Label: "staging",
-			Value: fmt.Sprintf("%d pending", a.staging.Len())}, true
+		return ui.Fact{Label: a.lang.text("staging"),
+			Value: fmt.Sprintf(a.lang.text("%d pending"), a.staging.Len())}, true
 	}
 	return ui.Fact{}, false
 }
@@ -280,32 +280,32 @@ func (a *app) rulesTable() string {
 
 	columns := []ui.Column{
 		{Title: "#", Width: 3},
-		{Title: "ACTION", Width: 6},
+		{Title: a.lang.text("ACTION"), Width: 6},
 	}
 	if showState {
-		columns = append(columns, ui.Column{Title: "STATE", Width: 8})
+		columns = append(columns, ui.Column{Title: a.lang.text("STATE"), Width: 8})
 	}
 	if showKind {
 		// Wide enough for "forward-port", the longest kind there is.
-		columns = append(columns, ui.Column{Title: "KIND", Width: 12})
+		columns = append(columns, ui.Column{Title: a.lang.text("KIND"), Width: 12})
 	} else {
-		columns = append(columns, ui.Column{Title: "DIR", Width: 3})
+		columns = append(columns, ui.Column{Title: a.lang.text("DIR"), Width: 3})
 	}
 	columns = append(columns,
-		ui.Column{Title: "TO", Width: 18, Flex: true},
-		ui.Column{Title: "FROM", Width: 16, Flex: true})
+		ui.Column{Title: a.lang.text("TO"), Width: 18, Flex: true},
+		ui.Column{Title: a.lang.text("FROM"), Width: 16, Flex: true})
 
 	// Progressive disclosure: extra columns only when they fit.
 	showFamily := a.width >= 70
 	showComment := a.width >= 90 && !showNote
 	if showFamily {
-		columns = append(columns, ui.Column{Title: "IP", Width: 3})
+		columns = append(columns, ui.Column{Title: a.lang.text("IP"), Width: 3})
 	}
 	if showNote {
-		columns = append(columns, ui.Column{Title: "WHERE", Width: 14})
+		columns = append(columns, ui.Column{Title: a.lang.text("WHERE"), Width: 14})
 	}
 	if showComment {
-		columns = append(columns, ui.Column{Title: "COMMENT", Width: 20, Flex: true})
+		columns = append(columns, ui.Column{Title: a.lang.text("COMMENT"), Width: 20, Flex: true})
 	}
 
 	rows := make([][]string, 0, len(a.visible))

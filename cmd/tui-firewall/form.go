@@ -67,6 +67,7 @@ func (f formField) value() string {
 // ruleForm is the "add rule" form. It is built from the backend capabilities,
 // so it never offers an option the backend cannot express.
 type ruleForm struct {
+	lang   uiLanguage
 	fields []formField
 	active int
 	caps   firewall.Capabilities
@@ -364,7 +365,7 @@ func (f ruleForm) spec() (firewall.RuleSpec, error) {
 func (f ruleForm) view(t theme.Theme, width, height int) string {
 	labelWidth := 0
 	for _, field := range f.fields {
-		if w := len(field.label); w > labelWidth {
+		if w := lipgloss.Width(field.label); w > labelWidth {
 			labelWidth = w
 		}
 	}
@@ -397,7 +398,7 @@ func (f ruleForm) view(t theme.Theme, width, height int) string {
 	}
 	// The dialog width counts its padding, so the footer has that much less.
 	lines = append(lines, "",
-		renderFormHints(t, f.hints(), inner-t.Dialog.GetHorizontalPadding()))
+		renderFormHints(t, f.lang.hints(f.hints()), inner-t.Dialog.GetHorizontalPadding()))
 
 	box := t.Dialog.Width(inner).Render(strings.Join(lines, "\n"))
 	return placeCenter(box, width, height)

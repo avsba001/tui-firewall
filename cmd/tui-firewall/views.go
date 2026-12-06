@@ -18,24 +18,24 @@ import (
 func (a *app) natTable() string {
 	columns := []ui.Column{
 		{Title: "#", Width: 3},
-		{Title: "KIND", Width: 10},
-		{Title: "IN", Width: 6},
-		{Title: "OUT", Width: 6},
+		{Title: a.lang.text("KIND"), Width: 10},
+		{Title: a.lang.text("IN"), Width: 6},
+		{Title: a.lang.text("OUT"), Width: 6},
 	}
 	showProto := a.width >= 70
 	showCounter := a.width >= 90
 	showComment := a.width >= 100
 	if showProto {
 		columns = append(columns,
-			ui.Column{Title: "PROTO", Width: 5},
-			ui.Column{Title: "PORT", Width: 7})
+			ui.Column{Title: a.lang.text("PROTO"), Width: 5},
+			ui.Column{Title: a.lang.text("PORT"), Width: 7})
 	}
-	columns = append(columns, ui.Column{Title: "TRANSLATED TO", Width: 24, Flex: true})
+	columns = append(columns, ui.Column{Title: a.lang.text("TRANSLATED TO"), Width: 24, Flex: true})
 	if showCounter {
-		columns = append(columns, ui.Column{Title: "COUNTER", Width: 12})
+		columns = append(columns, ui.Column{Title: a.lang.text("COUNTER"), Width: 12})
 	}
 	if showComment {
-		columns = append(columns, ui.Column{Title: "COMMENT", Width: 18, Flex: true})
+		columns = append(columns, ui.Column{Title: a.lang.text("COMMENT"), Width: 18, Flex: true})
 	}
 
 	rows := make([][]string, 0, len(a.visible))
@@ -70,23 +70,23 @@ func (a *app) natTable() string {
 func (a *app) aliasTable() string {
 	columns := []ui.Column{
 		{Title: "#", Width: 3},
-		{Title: "NAME", Width: 16, Flex: true},
+		{Title: a.lang.text("NAME"), Width: 16, Flex: true},
 		// Wide enough for the longest type with its flags spelled out:
 		// "ipv4_addr (interval,timeout)" is what firewalld's own sets look
 		// like, and an alias whose type is truncated says very little.
-		{Title: "HOLDS", Width: 20, Flex: true},
+		{Title: a.lang.text("HOLDS"), Width: 20, Flex: true},
 	}
 	showTable := a.width >= 80
 	showComment := a.width >= 100
 	columns = append(columns,
-		ui.Column{Title: "MEMBERS", Width: 7},
-		ui.Column{Title: "USED BY", Width: 7})
+		ui.Column{Title: a.lang.text("MEMBERS"), Width: 7},
+		ui.Column{Title: a.lang.text("USED BY"), Width: 7})
 	if showTable {
-		columns = append(columns, ui.Column{Title: "TABLE", Width: 14})
+		columns = append(columns, ui.Column{Title: a.lang.text("TABLE"), Width: 14})
 	}
-	columns = append(columns, ui.Column{Title: "CONTENTS", Width: 24, Flex: true})
+	columns = append(columns, ui.Column{Title: a.lang.text("CONTENTS"), Width: 24, Flex: true})
 	if showComment {
-		columns = append(columns, ui.Column{Title: "COMMENT", Width: 18, Flex: true})
+		columns = append(columns, ui.Column{Title: a.lang.text("COMMENT"), Width: 18, Flex: true})
 	}
 
 	rows := make([][]string, 0, len(a.visible))
@@ -188,9 +188,9 @@ func (a *app) flowColumns() bool {
 func (a *app) flowRuleTable() string {
 	columns := []ui.Column{
 		{Title: "#", Width: 3},
-		{Title: "ACTION", Width: 7},
-		{Title: "IN", Width: 6},
-		{Title: "OUT", Width: 6},
+		{Title: a.lang.text("ACTION"), Width: 7},
+		{Title: a.lang.text("IN"), Width: 6},
+		{Title: a.lang.text("OUT"), Width: 6},
 	}
 	showProto := a.width >= 70
 	showFamily := a.width >= 78 &&
@@ -203,28 +203,28 @@ func (a *app) flowRuleTable() string {
 	showCounter := a.width >= 96
 	showComment := a.width >= 110
 	if showState {
-		columns = append(columns, ui.Column{Title: "STATE", Width: 8})
+		columns = append(columns, ui.Column{Title: a.lang.text("STATE"), Width: 8})
 	}
 	if showProto {
-		columns = append(columns, ui.Column{Title: "PROTO", Width: 5})
+		columns = append(columns, ui.Column{Title: a.lang.text("PROTO"), Width: 5})
 	}
 	if showFamily {
-		columns = append(columns, ui.Column{Title: "IP", Width: 2})
+		columns = append(columns, ui.Column{Title: a.lang.text("IP"), Width: 2})
 	}
 	columns = append(columns,
-		ui.Column{Title: "SOURCE", Width: 16, Flex: true},
-		ui.Column{Title: "DESTINATION", Width: 16, Flex: true},
-		ui.Column{Title: "PORT", Width: 9})
+		ui.Column{Title: a.lang.text("SOURCE"), Width: 16, Flex: true},
+		ui.Column{Title: a.lang.text("DESTINATION"), Width: 16, Flex: true},
+		ui.Column{Title: a.lang.text("PORT"), Width: 9})
 	if showLog {
 		// A LOG tag on the rules that log, so "which rules feed the live view"
 		// is answerable from the list itself.
-		columns = append(columns, ui.Column{Title: "LOG", Width: 3})
+		columns = append(columns, ui.Column{Title: a.lang.text("LOG"), Width: 3})
 	}
 	if showCounter {
-		columns = append(columns, ui.Column{Title: "COUNTER", Width: 12})
+		columns = append(columns, ui.Column{Title: a.lang.text("COUNTER"), Width: 12})
 	}
 	if showComment {
-		columns = append(columns, ui.Column{Title: "COMMENT", Width: 18, Flex: true})
+		columns = append(columns, ui.Column{Title: a.lang.text("COMMENT"), Width: 18, Flex: true})
 	}
 
 	rows := make([][]string, 0, len(a.visible))

@@ -81,6 +81,7 @@ func (d *demoFlag) IsBoolFlag() bool { return true }
 
 // options holds the parsed command line.
 type options struct {
+	lang        string
 	demo        demoFlag
 	check       bool
 	report      bool
@@ -102,6 +103,7 @@ func parseFlags(args []string, out *os.File) (options, error) {
 	var opts options
 	fs := flag.NewFlagSet("tui-firewall", flag.ContinueOnError)
 	fs.SetOutput(out)
+	fs.StringVar(&opts.lang, "lang", "en", "UI language: en or zh-CN (preview)")
 	fs.Var(&opts.demo, "demo",
 		"run against sample data, without touching the system firewall; "+
 			"--demo=firewalld, --demo=iptables and --demo=nftables show those "+
@@ -156,6 +158,10 @@ func run(args []string) error {
 		}
 		return err
 	}
+	if opts.lang != "en" && opts.lang != "zh-CN" {
+		return fmt.Errorf("unsupported UI language %q: use en or zh-CN", opts.lang)
+	}
+
 	if opts.showVersion {
 		fmt.Println("tui-firewall", version)
 		return nil
@@ -221,6 +227,7 @@ func run(args []string) error {
 	backendCompat := probeCompat(context.Background(), backend.Name(), opts.demo.on)
 
 	a := newApp(backend, theme.New(), backendCompat)
+	a.lang = uiLanguage(opts.lang)
 	a.queueOpen(opts.open.ports, opts.comment)
 	program := tea.NewProgram(a, tea.WithAltScreen())
 	_, err = program.Run()

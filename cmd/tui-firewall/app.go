@@ -48,6 +48,7 @@ const (
 
 // app is the tui-firewall Bubble Tea model.
 type app struct {
+	lang    uiLanguage
 	backend firewall.Backend
 	theme   theme.Theme
 	caps    firewall.Capabilities
@@ -611,7 +612,11 @@ func (a *app) submitForm() tea.Cmd {
 		return nil
 	}
 	a.editing = false
-	a.stageOrConfirm(change.Description, "The firewall will be changed as follows.", change)
+	title := change.Description
+	if a.lang == chinese && a.form.title == "Add rule" {
+		title = a.lang.text("Add rule")
+	}
+	a.stageOrConfirm(title, a.lang.text("The firewall will be changed as follows."), change)
 	return nil
 }
 

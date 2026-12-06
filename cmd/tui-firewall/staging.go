@@ -56,7 +56,7 @@ func (a *app) stageOrConfirm(title, body string, change firewall.Change) {
 		return
 	}
 	a.setStatusf(ui.StatusInfo,
-		"staged: %s  ·  %d pending, S to review or apply",
+		a.lang.text("staged: %s  ·  %d pending, S to review or apply"),
 		firstLine(change.Description), a.staging.Len())
 }
 
@@ -66,40 +66,39 @@ func (a *app) stageOrConfirm(title, body string, change firewall.Change) {
 func (a *app) toggleStaging() {
 	if a.staging == nil {
 		a.setStatus(ui.StatusWarn,
-			"staging is only available on the nftables and iptables backends, "+
-				"which can snapshot their rules to roll a batch back")
+			a.lang.text("staging is only available on the nftables and iptables backends, which can snapshot their rules to roll a batch back"))
 		return
 	}
 	if a.awaitingKeep {
 		a.setStatus(ui.StatusWarn,
-			"an applied batch is waiting: press k to keep it, or let it revert")
+			a.lang.text("an applied batch is waiting: press k to keep it, or let it revert"))
 		return
 	}
 	a.stagingOn = !a.stagingOn
 	if a.stagingOn {
 		a.setStatusf(ui.StatusInfo,
-			"staging on: changes are collected, not applied  ·  %d pending",
+			a.lang.text("staging on: changes are collected, not applied  ·  %d pending"),
 			a.staging.Len())
 		return
 	}
-	a.setStatus(ui.StatusInfo, "staging off: changes apply immediately again")
+	a.setStatus(ui.StatusInfo, a.lang.text("staging off: changes apply immediately again"))
 }
 
 // openStagingMenu offers what can be done with the pending set: apply it as one
 // transaction, drop one change, or discard the lot.
 func (a *app) openStagingMenu() tea.Cmd {
 	if a.staging == nil {
-		a.setStatus(ui.StatusWarn, "this backend has no staging")
+		a.setStatus(ui.StatusWarn, a.lang.text("this backend has no staging"))
 		return nil
 	}
 	if a.awaitingKeep {
 		a.setStatus(ui.StatusWarn,
-			"the applied batch is waiting: press k to keep it before staging more")
+			a.lang.text("the applied batch is waiting: press k to keep it before staging more"))
 		return nil
 	}
 	if a.staging.Len() == 0 {
 		a.setStatus(ui.StatusInfo,
-			"nothing is staged — press s to turn staging on, then add changes")
+			a.lang.text("nothing is staged — press s to turn staging on, then add changes"))
 		return nil
 	}
 	options := []string{
@@ -125,7 +124,7 @@ func (a *app) stagingAction(choice string) tea.Cmd {
 			a.setStatus(ui.StatusError, err.Error())
 			return nil
 		}
-		a.setStatus(ui.StatusInfo, "the staged changes were discarded")
+		a.setStatus(ui.StatusInfo, a.lang.text("the staged changes were discarded"))
 		return nil
 	}
 	return nil
@@ -135,7 +134,7 @@ func (a *app) stagingAction(choice string) tea.Cmd {
 func (a *app) openStagingDropPicker() tea.Cmd {
 	pending := a.staging.Pending()
 	if len(pending) == 0 {
-		a.setStatus(ui.StatusInfo, "nothing is staged")
+		a.setStatus(ui.StatusInfo, a.lang.text("nothing is staged"))
 		return nil
 	}
 	options := make([]string, 0, len(pending))
@@ -164,7 +163,7 @@ func (a *app) dropStaged(choice string) {
 		a.setStatus(ui.StatusError, err.Error())
 		return
 	}
-	a.setStatusf(ui.StatusInfo, "dropped a staged change  ·  %d pending",
+	a.setStatusf(ui.StatusInfo, a.lang.text("dropped a staged change  ·  %d pending"),
 		a.staging.Len())
 }
 
@@ -226,7 +225,7 @@ func (a *app) armKeep() tea.Cmd {
 	a.keepTickPending = true
 	timeout := a.staging.Timeout()
 	a.setStatusf(ui.StatusWarn,
-		"applied — press k to keep, or it reverts in %s", timeout.Round(time.Second))
+		a.lang.text("applied — press k to keep, or it reverts in %s"), timeout.Round(time.Second))
 	a.loading = true
 	// Reload first; the load handler starts the countdown once the applied
 	// ruleset is on screen, so the operator confirms against what they see.
@@ -245,7 +244,7 @@ func (a *app) keepStaged() tea.Cmd {
 	}
 	a.awaitingKeep = false
 	a.keepToken++ // invalidate the pending expiry tick
-	a.setStatus(ui.StatusOK, "kept: the applied changes stay in place")
+	a.setStatus(ui.StatusOK, a.lang.text("kept: the applied changes stay in place"))
 	return nil
 }
 
@@ -265,6 +264,6 @@ func (a *app) keepExpired(token int) tea.Cmd {
 	a.keepToken++
 	a.busy = true
 	a.setStatus(ui.StatusWarn,
-		"no keep within the window — restoring the snapshot to protect access")
+		a.lang.text("no keep within the window — restoring the snapshot to protect access"))
 	return a.run(change)
 }
