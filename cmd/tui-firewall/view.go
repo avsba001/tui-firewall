@@ -227,6 +227,23 @@ func policyFacts(g firewall.Group) []ui.Fact {
 
 // defaultStatus is the hint shown when there is no message to report.
 func (a *app) defaultStatus() string {
+	if a.lang == chinese {
+		unit := "条规则"
+		switch a.currentView() {
+		case firewall.ViewAliases:
+			unit = "个别名"
+		case firewall.ViewNAT:
+			unit = "条 NAT 规则"
+		}
+		if a.filter != "" {
+			total := 0
+			if group, ok := a.model.Group(a.group); ok {
+				total = len(group.Rules)
+			}
+			return fmt.Sprintf("筛选匹配 %d / %d %s  ·  ? 帮助", len(a.visible), total, unit)
+		}
+		return fmt.Sprintf("当前视图：%d %s  ·  ? 帮助", len(a.visible), unit)
+	}
 	if a.filter != "" {
 		total := 0
 		if group, ok := a.model.Group(a.group); ok {

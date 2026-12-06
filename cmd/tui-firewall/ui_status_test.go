@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -8,6 +9,32 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/tui-tools/tui-kit/ui"
 )
+
+func TestChineseViewRuleCount(t *testing.T) {
+	a, _ := newIptablesApp(t, 100, 24)
+	a.lang = chinese
+	total := len(a.visible)
+	if total < 2 {
+		t.Fatal("demo must have several rules")
+	}
+	expected := fmt.Sprintf("当前视图：%d 条规则  ·  ? 帮助", total)
+	if a.defaultStatus() != expected {
+		t.Fatal(a.defaultStatus())
+	}
+	a.height = 7
+	if a.defaultStatus() != expected {
+		t.Fatal("screen height changed the count")
+	}
+	a.filter = "test"
+	a.visible = a.visible[:1]
+	if got := a.defaultStatus(); got != fmt.Sprintf("筛选匹配 1 / %d 条规则  ·  ? 帮助", total) {
+		t.Fatal(got)
+	}
+	a.lang = "en"
+	if got := a.defaultStatus(); got != fmt.Sprintf("1 of %d rules  ·  ? for help", total) {
+		t.Fatal(got)
+	}
+}
 
 func TestChineseMissingDefaultPolicy(t *testing.T) {
 	a, _ := newIptablesApp(t, 100, 24)
