@@ -83,6 +83,7 @@ func (a *app) pickerLabel(value string) string {
 func (a *app) inputView() string {
 	in := a.input
 	in.Title = a.lang.text(in.Title)
+	in.Help = a.lang.text(in.Help)
 	in.Model.Placeholder = a.lang.text(in.Model.Placeholder)
 	return in.View(a.theme, a.width, a.height)
 }

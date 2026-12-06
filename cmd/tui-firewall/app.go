@@ -28,6 +28,7 @@ const (
 	modeForm
 	modeHelp
 	modeLog
+	modeStatusDetails
 )
 
 // pickerTarget says what a picker's answer applies to.
@@ -48,10 +49,11 @@ const (
 
 // app is the tui-firewall Bubble Tea model.
 type app struct {
-	lang    uiLanguage
-	backend firewall.Backend
-	theme   theme.Theme
-	caps    firewall.Capabilities
+	statusOffset int
+	lang         uiLanguage
+	backend      firewall.Backend
+	theme        theme.Theme
+	caps         firewall.Capabilities
 	// backendCompat is what the version probe found, rendered in the header.
 	backendCompat compat.Result
 
@@ -412,6 +414,16 @@ func (a *app) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return a, nil
 	case modeLog:
 		return a.handleLogKey(msg)
+	case modeStatusDetails:
+		switch msg.String() {
+		case "up", "k":
+			a.statusOffset--
+		case "down", "j":
+			a.statusOffset++
+		case "esc", "q", "f2":
+			a.mode = modeTable
+		}
+		return a, nil
 	default:
 		return a.handleTableKey(msg)
 	}
@@ -627,6 +639,11 @@ func (a *app) handleTableKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return a, tea.Quit
 	case "?":
 		a.mode = modeHelp
+	case "f2":
+		if a.lang == chinese {
+			a.statusOffset = 0
+			a.mode = modeStatusDetails
+		}
 	case "j", "down":
 		a.moveCursor(1)
 	case "k", "up":

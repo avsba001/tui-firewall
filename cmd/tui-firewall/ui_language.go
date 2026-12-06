@@ -50,8 +50,10 @@ func (f ruleForm) localized(l uiLanguage) ruleForm {
 }
 
 var simplifiedChinese = map[string]string{
-	"Apply the staged batch": "应用暂存的更改",
-	"Chain":                  "选择链或视图", "Zone": "区域", "Default policy to change": "选择要更改的默认策略", "Logging": "日志等级", "Log denied": "拒绝日志",
+	nftLiveLogOnly: "实时防火墙日志仅支持 nftables，显示由 log 规则写入的内核日志。",
+	"Matches any column. Empty clears the filter.": "匹配任意列，留空可清除筛选。",
+	"Apply the staged batch":                       "应用暂存的更改",
+	"Chain":                                        "选择链或视图", "Zone": "区域", "Default policy to change": "选择要更改的默认策略", "Logging": "日志等级", "Log denied": "拒绝日志",
 	"Staged changes": "暂存更改", "Drop which staged change": "选择要移除的暂存更改",
 	"Filter rules": "筛选规则", "port, address, comment…": "端口、地址、备注…",
 	"Alias name": "别名名称", "Alias": "别名", "Chain to delete": "选择要删除的链", "Host to forward to": "转发目标主机", "Incoming interface": "入接口", "Interface": "接口",

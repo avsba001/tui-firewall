@@ -102,9 +102,7 @@ func (a *app) confirmToggleLog() tea.Cmd {
 func (a *app) openLogView() tea.Cmd {
 	streamer, ok := a.backend.(logStreamer)
 	if !ok {
-		a.setStatus(ui.StatusWarn,
-			"the live firewall log is an nftables feature: it streams the "+
-				"kernel log the `log` statement writes")
+		a.setStatus(ui.StatusWarn, nftLiveLogOnly)
 		return nil
 	}
 	stream, err := streamer.LogStream(context.Background())

@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 const name = 'tui-firewall-zh-preview';
-const version = '1.2.0+zhpreview4';
+const version = '1.2.0+zhpreview5';
 const read = path => readFileSync(new URL(path, import.meta.url));
 const elf = read(`../${name}`);
 if (elf.subarray(0, 4).toString('hex') !== '7f454c46' || elf[4] !== 2 || elf[5] !== 1 || elf.readUInt16LE(18) !== 62) throw Error('expected a 64-bit x86 ELF');

@@ -41,6 +41,8 @@ func (a *app) View() string {
 			a.width, a.height)
 	case modeLog:
 		return a.logView()
+	case modeStatusDetails:
+		return a.statusDetailsView()
 	}
 	return body
 }
@@ -71,13 +73,9 @@ func (a *app) tableView() string {
 	}
 
 	help := ui.HelpBar(a.theme, a.lang.hints(a.shortHelpKeys()), a.width)
-	// A backend-supplied warning — firewalld's panic mode — outranks whatever
-	// the last action had to say: it describes the machine, not the action.
-	kind, message := a.statusKind, a.status
-	if a.model.Warning != "" && kind != ui.StatusError {
-		// While every packet is being dropped, that is the most important
-		// thing on the screen; only an error the user just caused outranks it.
-		kind, message = ui.StatusWarn, a.model.Warning
+	kind, message := a.tableStatus()
+	if a.lang == chinese && message != "" {
+		message = a.statusSummary()
 	}
 	status := ui.StatusLine(a.theme, kind, message, a.defaultStatus(), a.width)
 	return strings.Join([]string{header, body, help, status}, "\n")
