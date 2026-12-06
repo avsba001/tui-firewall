@@ -199,10 +199,14 @@ func (a *app) openApplyConfirm(change firewall.Change) {
 			"After they apply you have %s to press k and keep them; if you lose "+
 			"access and do not, the snapshot taken just before is restored automatically.",
 		a.staging.Len(), a.staging.Atomicity(), a.staging.Timeout().Round(time.Second))
+	if a.lang == chinese {
+		body = fmt.Sprintf("将应用 %d 项暂存更改（%s）。应用后请在 %s 内按 k 保留；未确认会自动恢复应用前的快照。",
+			a.staging.Len(), menuLabels.get(a.staging.Atomicity()), a.staging.Timeout().Round(time.Second))
+	}
 	a.pendingApply = true
 	a.mode = modeConfirm
 	a.confirm = ui.Confirm{
-		Title:   "Apply the staged batch",
+		Title:   a.lang.text("Apply the staged batch"),
 		Body:    body,
 		Command: a.staging.PreviewApply(),
 		Danger:  true,

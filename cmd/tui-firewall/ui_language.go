@@ -50,6 +50,12 @@ func (f ruleForm) localized(l uiLanguage) ruleForm {
 }
 
 var simplifiedChinese = map[string]string{
+	"Apply the staged batch": "应用暂存的更改",
+	"Chain":                  "选择链或视图", "Zone": "区域", "Default policy to change": "选择要更改的默认策略", "Logging": "日志等级", "Log denied": "拒绝日志",
+	"Staged changes": "暂存更改", "Drop which staged change": "选择要移除的暂存更改",
+	"Filter rules": "筛选规则", "port, address, comment…": "端口、地址、备注…",
+	"Alias name": "别名名称", "Alias": "别名", "Chain to delete": "选择要删除的链", "Host to forward to": "转发目标主机", "Incoming interface": "入接口", "Interface": "接口",
+	"Member": "成员", "Port on that host": "目标主机端口", "Port on this machine": "本机端口", "What it holds": "集合元素类型", "why this alias exists": "填写别名用途", "the value to remove": "要移除的成员",
 	"tui-firewall — keys":                                                     "tui-firewall — 快捷键",
 	"reading the firewall…":                                                   "正在读取防火墙…",
 	"could not read the firewall — see the message below":                     "无法读取防火墙，请查看下方消息",

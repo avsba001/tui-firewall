@@ -31,9 +31,9 @@ func (a *app) View() string {
 	case modeConfirm:
 		return a.confirm.View(a.theme, a.width, a.height)
 	case modeFilter, modePrompt:
-		return a.input.View(a.theme, a.width, a.height)
+		return a.inputView()
 	case modePicker:
-		return a.picker.View(a.theme, a.width, a.height)
+		return a.pickerView()
 	case modeForm:
 		return a.form.localized(a.lang).view(a.theme, a.width, a.height)
 	case modeHelp:
